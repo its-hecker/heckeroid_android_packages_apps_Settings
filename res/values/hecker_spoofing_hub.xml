@@ -73,7 +73,7 @@
   <string name="hub_select_all">Select all shown</string>
   <string name="hub_add_installed">Add installed</string>
   <string name="hub_reset_targets">Reset targets to the installed default Google apps?</string>
-  <string name="hub_protected_note">Core/shared system UIDs and Xposed managers remain excluded by HeckerOS. Switches affect the selected app UID.</string>
+  <string name="hub_protected_note">Core/shared system UIDs and Xposed managers remain excluded by Heckeroid OS. Switches affect the selected app UID.</string>
   <string name="hub_mode_auto">Auto</string>
   <string name="hub_mode_leaf">Leaf</string>
   <string name="hub_mode_cert">Cert</string>
