@@ -73,7 +73,7 @@
   <string name="hub_select_all">全选当前列表</string>
   <string name="hub_add_installed">添加已安装应用</string>
   <string name="hub_reset_targets">将目标重置为已安装的默认 Google 应用？</string>
-  <string name="hub_protected_note">HeckerOS 继续排除核心、共享系统 UID 和 Xposed 管理器。开关作用于所选应用 UID。</string>
+  <string name="hub_protected_note">Heckeroid OS 继续排除核心、共享系统 UID 和 Xposed 管理器。开关作用于所选应用 UID。</string>
   <string name="hub_mode_auto">自动</string>
   <string name="hub_mode_leaf">叶证书</string>
   <string name="hub_mode_cert">证书</string>
