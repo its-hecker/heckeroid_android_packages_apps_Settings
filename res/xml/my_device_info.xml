@@ -21,6 +21,11 @@
     android:key="my_device_info_pref_screen"
     android:title="@string/about_settings">
 
+    <com.android.settings.hecker.HeckerAboutPhonePreference
+        android:key="hecker_about_phone"
+        android:order="-100"
+        android:selectable="false" />
+
     <com.android.settingslib.widget.LayoutPreference
         android:key="my_device_info_header"
         android:layout="@layout/settings_entity_header"

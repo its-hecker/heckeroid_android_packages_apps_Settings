@@ -18,21 +18,15 @@ package com.android.settings.deviceinfo.aboutphone;
 
 import static androidx.core.content.ContextCompat.getMainExecutor;
 
-import android.app.Activity;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.UserInfo;
-import android.os.Bundle;
-import android.os.UserManager;
-import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceScreen;
 
 import com.android.settings.R;
-import com.android.settings.Utils;
 import com.android.settings.dashboard.DashboardFragment;
 import com.android.settings.deviceinfo.BluetoothAddressPreferenceController;
 import com.android.settings.deviceinfo.BuildNumberPreferenceController;
@@ -52,7 +46,6 @@ import com.android.settings.deviceinfo.simstatus.SimStatusPreferenceController;
 import com.android.settings.deviceinfo.simstatus.SlotSimStatus;
 import com.android.settings.flags.Flags;
 import com.android.settings.search.BaseSearchIndexProvider;
-import com.android.settings.widget.EntityHeaderController;
 import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.core.lifecycle.Lifecycle;
 import com.android.settingslib.search.SearchIndexable;
@@ -116,6 +109,29 @@ public class MyDeviceInfoFragment extends DashboardFragment
     public void onStart() {
         super.onStart();
         initHeader();
+        // About home applies its own palette; the native detail pages keep their theme.
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        this.initHeader();
+    }
+
+    @Override
+    public void onPause() {
+        setHeckerAboutActive(false);
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        setHeckerAboutActive(false);
+        if (mHeckerAboutUi != null) {
+            mHeckerAboutUi.close();
+            mHeckerAboutUi = null;
+        }
+        super.onStop();
     }
 
     @Override
@@ -203,37 +219,69 @@ public class MyDeviceInfoFragment extends DashboardFragment
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    private com.android.settings.hecker.HeckerAboutPhoneUi mHeckerAboutUi;
+
+    private boolean isHeckerAboutDetails() {
+        return com.android.settings.hecker.HeckerAboutPhoneUi.isDetails(
+                getArguments(), getActivity().getIntent());
+    }
+
+    private void setHeckerAboutActive(boolean active) {
+        final com.android.settings.hecker.HeckerAboutPhonePreference card =
+                findPreference(com.android.settings.hecker.HeckerAboutPhonePreference.KEY);
+        if (card != null) card.setActive(active && !isHeckerAboutDetails());
+    }
+
     private void initHeader() {
-        // TODO: Migrate into its own controller.
-        final LayoutPreference headerPreference =
-                getPreferenceScreen().findPreference(KEY_MY_DEVICE_INFO_HEADER);
-        final boolean shouldDisplayHeader = getContext().getResources().getBoolean(
-                R.bool.config_show_device_header_in_device_info);
-        headerPreference.setVisible(shouldDisplayHeader);
-        if (!shouldDisplayHeader) {
+        final LayoutPreference legacyHeader = findPreference(KEY_MY_DEVICE_INFO_HEADER);
+        if (legacyHeader != null) legacyHeader.setVisible(false);
+        final boolean details = isHeckerAboutDetails();
+        final com.android.settings.hecker.HeckerAboutPhonePreference card =
+                findPreference(com.android.settings.hecker.HeckerAboutPhonePreference.KEY);
+        if (card != null) {
+            card.setVisible(!details);
+            final androidx.preference.Preference name = findPreference("device_name");
+            card.setNavigator(this::openHeckerAbout, name != null && name.isEnabled());
+            card.setActive(!details);
+        }
+        if (!details) {
+            final PreferenceScreen screen = getPreferenceScreen();
+            // Hide whole native groups. Async SIM/Catalyst child updates stay inside them.
+            for (int i = 0; i < screen.getPreferenceCount(); i++) {
+                final androidx.preference.Preference preference = screen.getPreference(i);
+                preference.setVisible(preference == card);
+            }
+            if (mHeckerAboutUi == null) {
+                mHeckerAboutUi = new com.android.settings.hecker.HeckerAboutPhoneUi(
+                        getActivity(), getListView());
+            }
+        }
+    }
+
+    private void openHeckerAbout(int action) {
+        final String key = action == com.android.settings.hecker.HeckerAboutPhonePreference.NAME
+                ? "device_name" : action == com.android.settings.hecker.HeckerAboutPhonePreference.ANDROID
+                ? "firmware_version" : action == com.android.settings.hecker.HeckerAboutPhonePreference.PROCESSOR
+                ? "device_model" : action == com.android.settings.hecker.HeckerAboutPhonePreference.LEGAL
+                ? "legal_container" : null;
+        if (key != null) {
+            final androidx.preference.Preference preference = findPreference(key);
+            if (preference != null && preference.isEnabled()) preference.performClick();
             return;
         }
-        final View headerView = headerPreference.findViewById(R.id.entity_header);
-        final Activity context = getActivity();
-        final Bundle bundle = getArguments();
-        final EntityHeaderController controller = EntityHeaderController
-                .newInstance(context, this, headerView)
-                .setButtonActions(EntityHeaderController.ActionType.ACTION_NONE,
-                        EntityHeaderController.ActionType.ACTION_NONE);
-
-        // TODO: There may be an avatar setting action we can use here.
-        final int iconId = bundle != null ? bundle.getInt("icon_id", 0) : 0;
-        if (iconId == 0) {
-            final UserManager userManager = (UserManager) getActivity().getSystemService(
-                    Context.USER_SERVICE);
-            final UserInfo info = Utils.getExistingUser(userManager,
-                    android.os.Process.myUserHandle());
-            controller.setLabel(info.name);
-            controller.setIcon(
-                    com.android.settingslib.Utils.getUserIcon(getActivity(), userManager, info));
-        }
-
-        controller.done(true /* rebindActions */);
+        if (action != com.android.settings.hecker.HeckerAboutPhonePreference.SOFTWARE
+                && action != com.android.settings.hecker.HeckerAboutPhonePreference.DEVICE) return;
+        final boolean software = action == com.android.settings.hecker.HeckerAboutPhonePreference.SOFTWARE;
+        final android.os.Bundle arguments = new android.os.Bundle();
+        arguments.putBoolean(com.android.settings.hecker.HeckerAboutPhoneUi.DETAILS, true);
+        new com.android.settings.core.SubSettingLauncher(getContext())
+                .setDestination(software
+                        ? "com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings"
+                        : MyDeviceInfoFragment.class.getName())
+                .setArguments(arguments)
+                .setTitleRes(software ? R.string.hecker_about_software : R.string.hecker_about_device)
+                .setSourceMetricsCategory(getMetricsCategory())
+                .launch();
     }
 
     @Override

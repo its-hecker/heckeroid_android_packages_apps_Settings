@@ -247,12 +247,21 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
     }
 
     @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // PreferenceFragmentCompat assigns its list after onCreateRecyclerView returns.
+        setDivider(null);
+    }
+
+    @Override
     public RecyclerView onCreateRecyclerView(LayoutInflater inflater, ViewGroup parent,
             Bundle savedInstanceState) {
         RecyclerView recyclerView = super.onCreateRecyclerView(inflater, parent,
                 savedInstanceState);
         recyclerView.setVerticalScrollBarEnabled(false);
         recyclerView.setHorizontalScrollBarEnabled(false);
+        recyclerView.setBackgroundColor(getContext().getColor(R.color.hecker_home_background));
+        recyclerView.addItemDecoration(new com.android.settings.hecker.HeckerHomeDecoration(getContext()));
 
         recyclerView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
@@ -393,9 +402,7 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
             return R.xml.top_level_settings_expressive_desktop;
         }
 
-        return SettingsThemeHelper.isExpressiveTheme(context)
-                ? R.xml.top_level_settings_expressive
-                : R.xml.top_level_settings;
+        return R.xml.hecker_top_level_settings;
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =

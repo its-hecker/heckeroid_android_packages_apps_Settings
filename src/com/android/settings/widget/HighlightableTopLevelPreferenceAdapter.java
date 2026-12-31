@@ -68,10 +68,23 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
     }
 
     @Override
+    public int getItemViewType(int position) {
+        androidx.preference.Preference item = getItem(position);
+        if (item != null && !(item instanceof androidx.preference.PreferenceCategory)
+                && !(item instanceof com.android.settings.hecker.HeckerBrandPreference)) {
+            if (item.getLayoutResource() != com.android.settings.R.layout.hecker_homepage_preference)
+                item.setLayoutResource(com.android.settings.R.layout.hecker_homepage_preference);
+        }
+        return super.getItemViewType(position);
+    }
+
+    @Override
     public void onBindViewHolder(PreferenceViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
         mViewHolders.put(position, holder);
         updateBackground(holder, position);
+        com.android.settings.hecker.HeckerHomepageStyle.bind(holder, getItem(position),
+                isHighlightNeeded() && position == mHighlightPosition);
     }
 
     @VisibleForTesting
@@ -218,8 +231,7 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
 
     private void addHighlightBackground(PreferenceViewHolder holder, int position) {
         final View v = holder.itemView;
-        @DrawableRes int bgRes = getRoundCornerDrawableRes(position, true /*isSelected*/);
-        v.setBackgroundResource(bgRes);
+        com.android.settings.hecker.HeckerHomepageStyle.bind(holder, getItem(position), true);
         Context context = v.getContext();
         if (SettingsThemeHelper.isExpressiveTheme(context)) {
             // homepage preference title should change text appearance when it's selected
@@ -235,8 +247,7 @@ public class HighlightableTopLevelPreferenceAdapter extends RoundCornerPreferenc
 
     private void removeHighlightBackground(PreferenceViewHolder holder, int position) {
         final View v = holder.itemView;
-        @DrawableRes int bgRes = getRoundCornerDrawableRes(position, false /*isSelected*/);
-        v.setBackgroundResource(bgRes);
+        com.android.settings.hecker.HeckerHomepageStyle.bind(holder, getItem(position), false);
         Context context = v.getContext();
         if (SettingsThemeHelper.isExpressiveTheme(context)) {
             // recover homepage preference title when it's unselected

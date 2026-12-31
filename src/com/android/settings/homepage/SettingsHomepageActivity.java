@@ -106,7 +106,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     static final String EXTRA_INITIAL_REFERRER = "initial_referrer";
 
     static final int DEFAULT_HIGHLIGHT_MENU_KEY = R.string.menu_key_network;
-    private static final long HOMEPAGE_LOADING_TIMEOUT_MS = 300;
+    // Keep the native suggestion flow, but avoid holding the homepage hidden
+    // for the full 300 ms when the optional suggestion provider is slow.
+    private static final long HOMEPAGE_LOADING_TIMEOUT_MS = 180;
 
     private TopLevelSettings mMainFragment;
     private View mHomepageView;
@@ -253,7 +255,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         }
 
         setupEdgeToEdge();
-        setContentView(R.layout.settings_homepage_container);
+        setContentView(R.layout.hecker_settings_homepage_container);
 
         mIsTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
 
@@ -262,6 +264,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         mLoadedListeners = new ArraySet<>();
 
         initSearchBarView();
+        com.android.settings.hecker.HeckerSettingsVoiceSearch.bind(this);
 
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
         mCategoryMixin = new CategoryMixin(this);
@@ -410,6 +413,12 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                 });
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        com.android.settings.hecker.HeckerSettingsVoiceSearch.result(this, requestCode, resultCode, data);
+    }
+
     private void initSearchBarView() {
         View toolbar = findViewById(R.id.search_action_bar);
         FeatureFactory.getFeatureFactory().getSearchFeatureProvider()
@@ -434,7 +443,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         final Window window = getWindow();
         final int color = mIsTwoPane
                 ? getColor(R.color.settings_two_pane_background_color)
-                : Utils.getColorAttrDefaultColor(this, android.R.attr.colorBackground);
+                : getColor(R.color.hecker_home_background);
 
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 

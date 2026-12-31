@@ -29,6 +29,7 @@ import com.android.settingslib.widget.SettingsThemeHelper;
 /** Helper for homepage preference to manage layout. */
 public class HomepagePreferenceLayoutHelper {
 
+    private Preference mHeckerPreference;
     private View mIcon;
     private View mText;
     private View mAlertFrame;
@@ -47,10 +48,8 @@ public class HomepagePreferenceLayoutHelper {
     }
 
     public HomepagePreferenceLayoutHelper(Preference preference) {
-        preference.setLayoutResource(
-                SettingsThemeHelper.isExpressiveTheme(preference.getContext())
-                        ? R.layout.homepage_preference_expressive
-                        : R.layout.homepage_preference);
+        mHeckerPreference = preference;
+        preference.setLayoutResource(R.layout.hecker_homepage_preference);
     }
 
     /** Sets whether the icon should be visible */
@@ -115,5 +114,6 @@ public class HomepagePreferenceLayoutHelper {
         setIconPaddingStart(mIconPaddingStart);
         setTextPaddingStart(mTextPaddingStart);
         setAlert(mAlertValue);
+        com.android.settings.hecker.HeckerHomepageStyle.bind(holder, mHeckerPreference);
     }
 }

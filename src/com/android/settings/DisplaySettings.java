@@ -66,12 +66,13 @@ public class DisplaySettings extends DashboardFragment {
 
     @Override
     protected int getPreferenceScreenResId() {
-        return R.xml.display_settings;
+        return R.xml.hecker_display_settings;
     }
 
     @Override
     public void onCreate(Bundle icicle) {
         super.onCreate(icicle);
+        getActivity().setTitle(R.string.hecker_display_title);
     }
 
     @Override
@@ -110,7 +111,7 @@ public class DisplaySettings extends DashboardFragment {
     }
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.display_settings) {
+            new BaseSearchIndexProvider(R.xml.hecker_display_settings) {
 
                 @Override
                 public List<String> getNonIndexableKeys(Context context) {
