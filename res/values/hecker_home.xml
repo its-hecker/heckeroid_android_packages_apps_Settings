@@ -1,7 +1,7 @@
 <resources>
-    <color name="hecker_home_background">@android:color/system_surface_container_light</color>
-    <color name="hecker_home_card">@android:color/system_surface_bright_light</color>
-    <color name="hecker_home_separator">@android:color/system_outline_variant_light</color>
-    <color name="hecker_home_foreground">@android:color/system_on_surface_light</color>
-    <color name="hecker_home_search">@android:color/system_secondary_container_light</color>
+    <color name="hecker_home_background">@color/hecker_background</color>
+    <color name="hecker_home_card">@color/hecker_card</color>
+    <color name="hecker_home_separator">@color/hecker_border</color>
+    <color name="hecker_home_foreground">@color/hecker_foreground</color>
+    <color name="hecker_home_search">@color/hecker_card</color>
 </resources>

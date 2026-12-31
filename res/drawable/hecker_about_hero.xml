@@ -1,4 +1,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="315" android:startColor="@color/hecker_about_hero_start" android:endColor="@color/hecker_about_hero_end" />
-    <corners android:radius="32dp" />
+    <solid android:color="@color/hecker_card" />
+    <stroke android:width="1dp" android:color="@color/hecker_border" />
+    <corners android:radius="18dp" />
 </shape>

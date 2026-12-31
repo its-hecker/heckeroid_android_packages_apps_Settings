@@ -1,14 +1,13 @@
 <resources>
-    <!-- Share the Settings homepage Material You background, card, and text tones. -->
-    <color name="hecker_about_background">@android:color/system_surface_container_dark</color>
-    <color name="hecker_about_surface">@android:color/system_surface_bright_dark</color>
-    <color name="hecker_about_hero_start">@android:color/system_accent1_700</color>
-    <color name="hecker_about_hero_end">@android:color/system_accent2_700</color>
-    <color name="hecker_about_text">@android:color/system_on_surface_dark</color>
-    <color name="hecker_about_secondary">@android:color/system_on_surface_variant_dark</color>
-    <color name="hecker_about_icon">@android:color/system_primary_dark</color>
-    <color name="hecker_about_divider">@android:color/system_outline_variant_dark</color>
-    <!-- Follow the same Material You container pair as the official-build badge. -->
-    <color name="hecker_about_maintainer_surface">@android:color/system_primary_container_dark</color>
-    <color name="hecker_about_maintainer_text">@android:color/system_on_primary_container_dark</color>
+    <!-- Match Heckeroid Lab terminal palette (dark). -->
+    <color name="hecker_about_background">@color/hecker_background</color>
+    <color name="hecker_about_surface">@color/hecker_card</color>
+    <color name="hecker_about_hero_start">@color/hecker_card</color>
+    <color name="hecker_about_hero_end">@color/hecker_card</color>
+    <color name="hecker_about_text">@color/hecker_foreground</color>
+    <color name="hecker_about_secondary">@color/hecker_secondary</color>
+    <color name="hecker_about_icon">@color/hecker_accent</color>
+    <color name="hecker_about_divider">@color/hecker_border</color>
+    <color name="hecker_about_maintainer_surface">@color/hecker_icon_background</color>
+    <color name="hecker_about_maintainer_text">@color/hecker_accent</color>
 </resources>

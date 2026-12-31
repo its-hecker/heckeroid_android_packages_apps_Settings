@@ -4,9 +4,7 @@ package com.android.settings.hecker;
 import android.content.Context;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.net.Uri;
 import android.database.ContentObserver;
-import android.content.res.Configuration;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -16,6 +14,7 @@ import android.os.SystemProperties;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.ImageSpan;
 import android.util.AttributeSet;
 import android.view.View;
@@ -28,7 +27,7 @@ import com.android.settings.R;
 
 import java.util.function.IntConsumer;
 
-/** Reference About home. Native controllers own editing and all detail destinations. */
+/** Terminal-style About home matching Heckeroid Lab. Native controllers own editing and all detail destinations. */
 public final class HeckerAboutPhonePreference extends Preference {
     public static final String KEY = "hecker_about_phone";
     public static final int NAME = 0, ANDROID = 1, PROCESSOR = 2, SOFTWARE = 3, DEVICE = 4, LEGAL = 5;
@@ -66,6 +65,14 @@ public final class HeckerAboutPhonePreference extends Preference {
         render();
     }
 
+    private static void dot(View view, int color) {
+        if (view == null) return;
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(color);
+        view.setBackground(shape);
+    }
+
     @Override public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         holder.setDividerAllowedAbove(false);
@@ -76,7 +83,7 @@ public final class HeckerAboutPhonePreference extends Preference {
         mCard.post(() -> {
             if (mCard != holder.itemView) return;
             mCard.setBackgroundColor(getContext().getColor(R.color.hecker_about_background));
-            View parent = mCard.getParent() instanceof View ? (View)mCard.getParent() : null;
+            View parent = mCard.getParent() instanceof View ? (View) mCard.getParent() : null;
             if (parent != null) mCard.setMinimumHeight(Math.max(0,
                     parent.getHeight() - parent.getPaddingTop() - parent.getPaddingBottom()));
         });
@@ -116,6 +123,15 @@ public final class HeckerAboutPhonePreference extends Preference {
     private void render() {
         if (mCard == null) return;
         Context context = getContext();
+        dot(mCard.findViewById(R.id.hecker_about_dot_red), 0xffff5f57);
+        dot(mCard.findViewById(R.id.hecker_about_dot_yellow), 0xffffbd2e);
+        dot(mCard.findViewById(R.id.hecker_about_dot_green), 0xff28c840);
+        value(R.id.hecker_about_terminal_path, "heckeroid@" + Build.DEVICE + ":~/about");
+        SpannableString prompt = new SpannableString("$ neofetch --device");
+        prompt.setSpan(new ForegroundColorSpan(context.getColor(R.color.hecker_prompt)),
+                0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        value(R.id.hecker_about_cmd, prompt);
+
         String name = Settings.Global.getString(context.getContentResolver(), Settings.Global.DEVICE_NAME);
         value(R.id.hecker_about_model, name == null || name.isBlank() ? Build.MODEL : name);
         value(R.id.hecker_about_version_line, context.getString(R.string.hecker_about_version_line,
@@ -128,25 +144,19 @@ public final class HeckerAboutPhonePreference extends Preference {
                 : context.getString(R.string.hecker_about_unspecified);
         TextView status = (TextView) mCard.findViewById(R.id.hecker_about_build_status);
         status.setText(badge);
+        float density = context.getResources().getDisplayMetrics().density;
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(10f * density);
         if ("OFFICIAL".equalsIgnoreCase(buildType)) {
-            // Only verified Heckeroid OS release-channel builds receive an accent
-            // pill. Use the system's paired Material You container/on-container
-            // colors so contrast stays readable in light and dark themes.
-            boolean dark = (context.getResources().getConfiguration().uiMode
-                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-            GradientDrawable background = new GradientDrawable();
-            background.setCornerRadius(50f * context.getResources().getDisplayMetrics().density);
-            background.setColor(context.getColor(dark
-                    ? android.R.color.system_primary_container_dark
-                    : android.R.color.system_primary_container_light));
-            status.setBackground(background);
-            status.setTextColor(context.getColor(dark
-                    ? android.R.color.system_on_primary_container_dark
-                    : android.R.color.system_on_primary_container_light));
+            pill.setColor(context.getColor(R.color.hecker_icon_background));
+            pill.setStroke(Math.max(1, Math.round(density)), context.getColor(R.color.hecker_accent));
+            status.setTextColor(context.getColor(R.color.hecker_accent));
         } else {
-            status.setBackgroundResource(R.drawable.hecker_about_status_pill);
+            pill.setColor(context.getColor(R.color.hecker_button));
+            pill.setStroke(Math.max(1, Math.round(density)), context.getColor(R.color.hecker_border));
             status.setTextColor(context.getColor(R.color.hecker_about_text));
         }
+        status.setBackground(pill);
         value(R.id.hecker_about_maintainer_name,
                 SystemProperties.get("ro.heckeroid.maintainer", SystemProperties.get("ro.heckeros.maintainer", "Hecker")));
         value(R.id.hecker_about_android, Build.VERSION.RELEASE);
@@ -164,7 +174,7 @@ public final class HeckerAboutPhonePreference extends Preference {
                 R.string.hecker_about_credits, SystemProperties.get("ro.heckeroid.maintainer", SystemProperties.get("ro.heckeros.maintainer", "Hecker"))) + "  \uFFFC");
         Drawable heart = context.getDrawable(R.drawable.hecker_about_heart).mutate();
         Drawable external = context.getDrawable(R.drawable.hecker_about_external).mutate();
-        int icon = Math.round(16 * context.getResources().getDisplayMetrics().density);
+        int icon = Math.round(15 * density);
         heart.setBounds(0, 0, icon, icon);
         external.setBounds(0, 0, icon, icon);
         credits.setSpan(new ImageSpan(heart, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

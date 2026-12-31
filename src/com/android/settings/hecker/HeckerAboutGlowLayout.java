@@ -46,14 +46,16 @@ public final class HeckerAboutGlowLayout extends FrameLayout {
         super(context, attrs);
         setWillNotDraw(false);
         setClipToOutline(true);
-        // Keep the original gentle motion path, but use Material You tones
-        // instead of the media card's fixed blue/lavender glow colors.
-        int[] accents = {android.R.color.system_accent1_300,
-                android.R.color.system_accent2_300, android.R.color.system_accent3_300};
+        // Subtle terminal phosphor ambient glow matching Heckeroid Lab.
+        int accent = context.getColor(com.android.settings.R.color.hecker_accent);
+        int prompt = context.getColor(com.android.settings.R.color.hecker_prompt);
+        int[] tones = {accent, accent, prompt};
+        int[] alphas = {34, 22, 16};
         for (int i = 0; i < mGlow.length; i++) {
-            int accent = context.getColor(accents[i]);
+            int tone = tones[i % tones.length];
+            int peak = alphas[i % alphas.length];
             mGlow[i] = new RadialGradient(0, 0, 1,
-                    new int[] {withAlpha(accent, 96), withAlpha(accent, 34), Color.TRANSPARENT},
+                    new int[] {withAlpha(tone, peak), withAlpha(tone, peak / 3), Color.TRANSPARENT},
                     new float[] {0, .5f, 1}, Shader.TileMode.CLAMP);
         }
     }
@@ -128,11 +130,12 @@ public final class HeckerAboutGlowLayout extends FrameLayout {
     @Override protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
         if (height <= 0) return;
+        int accent = getContext().getColor(com.android.settings.R.color.hecker_accent);
         mUnderlay = new LinearGradient(0, 0, 0, height, Color.TRANSPARENT,
-                withAlpha(getContext().getColor(android.R.color.system_accent2_300), 28),
+                withAlpha(accent, 14),
                 Shader.TileMode.CLAMP);
         mRim = new LinearGradient(0, 0, 0, height, Color.TRANSPARENT,
-                withAlpha(getContext().getColor(android.R.color.system_accent1_300), 40),
+                withAlpha(accent, 24),
                 Shader.TileMode.CLAMP);
     }
 

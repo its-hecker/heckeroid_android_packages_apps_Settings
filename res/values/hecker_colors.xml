@@ -6,4 +6,7 @@
     <color name="hecker_secondary">#46645C</color>
     <color name="hecker_accent">#00785C</color>
     <color name="hecker_icon_background">#D3F1E7</color>
+    <color name="hecker_button">#DCF1EA</color>
+    <color name="hecker_on_accent">#FFFFFF</color>
+    <color name="hecker_prompt">#8F5300</color>
 </resources>
